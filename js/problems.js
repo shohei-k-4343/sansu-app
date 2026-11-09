@@ -2,12 +2,16 @@
 (function (root) {
   'use strict';
 
-  var MAX_LEVEL = 10;
+  var MAX_LEVEL = 20;
+  var RULE_LEVELS = 10;        // 問題の種類があるのはレベル10まで。11〜20 は 1〜10 のおさらい（SPEC.md 17-2）
   var CORRECT_PER_LEVEL = 10;
   var QUESTIONS_PER_SET = 5;
   var MAX_REVIEW_PER_SET = 2;
   var MAX_MISTAKES = 20;
-  var TIMER_SECONDS = { 8: 30, 9: 20, 10: 15 };
+  var TIMER_SECONDS = {
+    8: 30, 9: 20, 10: 15,
+    11: 30, 12: 28, 13: 25, 14: 23, 15: 21, 16: 19, 17: 16, 18: 14, 19: 12, 20: 10
+  };
 
   function randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -103,7 +107,9 @@
   }
 
   function generateProblem(level) {
-    var rules = LEVEL_RULES[clampLevel(level)];
+    level = clampLevel(level);
+    if (level > RULE_LEVELS) level = randInt(1, RULE_LEVELS);
+    var rules = LEVEL_RULES[level];
     return generators[rules[randInt(0, rules.length - 1)]]();
   }
 

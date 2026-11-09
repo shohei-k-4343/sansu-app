@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
 
-  var MAX_LEVEL = 10;
+  var MAX_LEVEL = 20;          // 11〜20 は 82問すべてのおさらい（SPEC.md 17-2）
   var CORRECT_PER_LEVEL = 8;
   var QUESTIONS_PER_SET = 4;
   var MAX_MISTAKES = 20;
@@ -171,7 +171,8 @@
 
     var set = [];
     if (review) set.push({ id: review.id, review: true });
-    shuffle(LEVELS[level - 1]).forEach(function (q) {
+    var pool = LEVELS[level - 1] || ALL;
+    shuffle(pool).forEach(function (q) {
       if (set.length < QUESTIONS_PER_SET && (!review || q.id !== review.id)) {
         set.push({ id: q.id, review: false });
       }

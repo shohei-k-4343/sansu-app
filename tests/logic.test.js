@@ -24,31 +24,56 @@ function memoryStore(initial) {
   };
 }
 
-test('アイテム：さんすう12個（最初3個）、こくご10個（最初1個）、えいご9個', () => {
-  assert.strictEqual(Items.ITEMS.length, 31);
+test('アイテム：さんすう24個（最初3個）、こくご19個（最初1個）、えいご18個', () => {
+  assert.strictEqual(Items.ITEMS.length, 61);
+  assert.strictEqual(new Set(Items.ITEMS.map((i) => i.id)).size, 61);
   assert.strictEqual(Items.ownedIds({ sansu: 1, kokugo: 1, eigo: 1 }).length, 4);
   assert.strictEqual(Items.ownedIds({ sansu: 10, kokugo: 1, eigo: 1 }).length, 13);
   assert.strictEqual(Items.ownedIds({ sansu: 10, kokugo: 10, eigo: 1 }).length, 22);
   assert.strictEqual(Items.ownedIds({ sansu: 10, kokugo: 10, eigo: 10 }).length, 31);
-  // どの教科も、レベル2〜10で1個ずつもらえる
+  assert.strictEqual(Items.ownedIds({ sansu: 20, kokugo: 20, eigo: 20 }).length, 61);
+  // どの教科も、レベル2〜18で1個以上もらえる（SPEC.md 17-3）
+  const expected = { sansu: { 15: 2, 20: 2 }, kokugo: { 19: 0 }, eigo: { 19: 0 } };
   for (const subject of ['sansu', 'kokugo', 'eigo']) {
-    for (let lv = 2; lv <= 10; lv++) {
-      assert.strictEqual(Items.unlockedBetween(subject, lv - 1, lv).length, 1, subject + ' レベル' + lv);
+    for (let lv = 2; lv <= 20; lv++) {
+      const n = expected[subject][lv] === undefined ? 1 : expected[subject][lv];
+      assert.strictEqual(Items.unlockedBetween(subject, lv - 1, lv).length, n, subject + ' レベル' + lv);
     }
   }
+  // どのタブも、レベル11〜20で3個ずつ増える
+  Items.SLOTS.forEach((slot) => {
+    assert.strictEqual(Items.itemsInSlot(slot.id).filter((i) => i.level > 10).length, 3, slot.id);
+  });
   // 最初に着ているものは、最初から持っているもの
   const owned = Items.ownedIds({ sansu: 1, kokugo: 1 });
   Object.values(Items.DEFAULT_EQUIPPED).filter(Boolean).forEach((id) => assert.ok(owned.includes(id), id));
 });
 
-test('正解10問ごとにレベルが上がり、最高はレベル10', () => {
+test('正解10問ごとにレベルが上がり、最高はレベル20', () => {
   assert.strictEqual(Problems.levelFromCorrect(0), 1);
   assert.strictEqual(Problems.levelFromCorrect(9), 1);
   assert.strictEqual(Problems.levelFromCorrect(10), 2);
   assert.strictEqual(Problems.levelFromCorrect(90), 10);
-  assert.strictEqual(Problems.levelFromCorrect(500), 10);
+  assert.strictEqual(Problems.levelFromCorrect(100), 11);
+  assert.strictEqual(Problems.levelFromCorrect(190), 20);
+  assert.strictEqual(Problems.levelFromCorrect(500), 20);
   assert.strictEqual(Problems.correctToNextLevel(24), 6);
-  assert.strictEqual(Problems.correctToNextLevel(95), 0);
+  assert.strictEqual(Problems.correctToNextLevel(95), 5);
+  assert.strictEqual(Problems.correctToNextLevel(195), 0);
+});
+
+test('レベル11〜20は、レベル1〜10の問題のおさらい', () => {
+  for (let lv = 11; lv <= 20; lv++) {
+    for (let i = 0; i < 200; i++) {
+      const p = Problems.generateProblem(lv);
+      const ans = Problems.answerOf(p);
+      assert.ok(ans >= 0 && ans <= 20 && p.a <= 20 && p.b <= 20, JSON.stringify(p));
+    }
+    assert.strictEqual(Problems.buildSet(lv, []).length, 5);
+  }
+  // 間違えた問題はどのレベルでもまざる
+  const set = Problems.buildSet(15, [{ a: 3, b: 2, op: '+', missCount: 1 }]);
+  assert.ok(set.some((p) => p.review && p.a === 3 && p.b === 2));
 });
 
 test('各レベルの問題がルールどおりに作られる', () => {
@@ -104,11 +129,16 @@ test('間違えた問題の記録：同じ問題は回数が増え、最大20件
   assert.ok(list.length <= 20);
 });
 
-test('タイマーはレベル8以上だけ', () => {
+test('タイマーはレベル8以上だけ。レベル11〜20はだんだん短く', () => {
   assert.strictEqual(Problems.timerSeconds(7), 0);
   assert.strictEqual(Problems.timerSeconds(8), 30);
   assert.strictEqual(Problems.timerSeconds(9), 20);
   assert.strictEqual(Problems.timerSeconds(10), 15);
+  assert.strictEqual(Problems.timerSeconds(11), 30);
+  assert.strictEqual(Problems.timerSeconds(20), 10);
+  for (let lv = 12; lv <= 20; lv++) {
+    assert.ok(Problems.timerSeconds(lv) < Problems.timerSeconds(lv - 1), 'レベル' + lv);
+  }
 });
 
 test('保存して読み込むと同じデータに戻る', () => {
@@ -234,8 +264,39 @@ test('えいご：アルファベット26文字・単語56語、すべてに書�
 test('えいご：正解8問ごとにレベルが上がる', () => {
   assert.strictEqual(Eigo.levelFromCorrect(7), 1);
   assert.strictEqual(Eigo.levelFromCorrect(8), 2);
-  assert.strictEqual(Eigo.levelFromCorrect(1000), 10);
+  assert.strictEqual(Eigo.levelFromCorrect(1000), 20);
   assert.strictEqual(Eigo.correctToNextLevel(3), 5);
+  assert.strictEqual(Eigo.correctToNextLevel(152), 0);
+});
+
+test('えいご・こくご：レベル11〜20は全部からのおさらい', () => {
+  for (let i = 0; i < 100; i++) {
+    for (const lv of [11, 20]) {
+      const e = Eigo.buildSet(lv, []);
+      assert.strictEqual(e.length, 4);
+      assert.strictEqual(new Set(e.map((q) => q.id)).size, 4);
+      e.forEach((q) => assert.strictEqual(Eigo.choicesFor(q.id).length, 3));
+      const k = Kokugo.buildSet(lv, []);
+      assert.strictEqual(k.length, 3);
+      assert.strictEqual(new Set(k.map((q) => q.kanji)).size, 3);
+    }
+  }
+});
+
+test('アイテムの絵：61個すべてに絵と、一覧で見せる範囲がある', () => {
+  require('../js/avatar.js');
+  const Avatar = globalThis.Avatar;
+  Items.ITEMS.forEach((item) => {
+    const svg = Avatar.renderItem(item.id);
+    // はいけいは全体を見せる。ほかはアイテムのまわりだけ
+    if (item.slot !== 'background') assert.ok(!svg.includes('viewBox="0 0 200 300"'), item.id + ' の表示範囲');
+    assert.ok(svg.length > 200, item.id + ' の絵');
+  });
+  // 新しいかみがたは、ロングと違う絵になる
+  const long = Avatar.renderItem('hair_long').replace(/viewBox="[^"]*"/, '');
+  ['hair_short', 'hair_braid', 'hair_curl'].forEach((id) => {
+    assert.notStrictEqual(Avatar.renderItem(id).replace(/viewBox="[^"]*"/, ''), long, id);
+  });
 });
 
 test('えいご：1回4問で、1問は間違えた問題か前のレベルの問題。選択肢は同じレベルから3つ', () => {
@@ -301,13 +362,15 @@ test('こくご：80字すべてに書き順データがある', () => {
   assert.strictEqual(KanjiStrokes['校'].length, 10);
 });
 
-test('こくご：正解8問ごとにレベルが上がり、最高はレベル10', () => {
+test('こくご：正解8問ごとにレベルが上がり、最高はレベル20', () => {
   assert.strictEqual(Kokugo.levelFromCorrect(7), 1);
   assert.strictEqual(Kokugo.levelFromCorrect(8), 2);
   assert.strictEqual(Kokugo.levelFromCorrect(72), 10);
-  assert.strictEqual(Kokugo.levelFromCorrect(999), 10);
+  assert.strictEqual(Kokugo.levelFromCorrect(152), 20);
+  assert.strictEqual(Kokugo.levelFromCorrect(999), 20);
   assert.strictEqual(Kokugo.correctToNextLevel(10), 6);
-  assert.strictEqual(Kokugo.correctToNextLevel(80), 0);
+  assert.strictEqual(Kokugo.correctToNextLevel(80), 8);
+  assert.strictEqual(Kokugo.correctToNextLevel(160), 0);
 });
 
 test('こくご：1回3問で、1問は間違えた字か前のレベルの字', () => {

@@ -379,6 +379,371 @@
   THUMB_BOX.ride_bike = '134 238 70 56';
   THUMB_BOX.ride_balloon = '6 18 60 88';
 
+  // ---------- レベル11〜20 のアイテム（SPEC.md 17-3） ----------
+
+  // 花びら5まいの小さな花
+  function flower(cx, cy, r, color, center) {
+    var s = '';
+    for (var i = 0; i < 5; i++) {
+      var a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+      s += '<circle cx="' + (cx + r * Math.cos(a)).toFixed(1) + '" cy="' + (cy + r * Math.sin(a)).toFixed(1) +
+        '" r="' + (r * 0.8).toFixed(1) + '" fill="' + color + '"/>';
+    }
+    return s + '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (r * 0.6).toFixed(1) + '" fill="' + (center || '#FFF3BF') + '"/>';
+  }
+
+  // 2次ベジェ曲線の上の点（t は 0〜1）
+  function onCurve(p0, p1, p2, t) {
+    var u = 1 - t;
+    return { x: u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], y: u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1] };
+  }
+
+  // かみがた（こくご）
+  function braid(x) {
+    var s = '';
+    for (var y = 104; y <= 164; y += 12) {
+      s += '<ellipse cx="' + x + '" cy="' + y + '" rx="8" ry="7.5" fill="' + HAIR + '" stroke="#5E3820" stroke-width="1"/>';
+    }
+    return s + '<path d="M' + (x - 5) + ' 176 L' + (x + 5) + ' 176 L' + (x + 3) + ' 186 L' + (x - 3) + ' 186 Z" fill="' + HAIR + '"/>' + hairTie(x, 173);
+  }
+
+  HAIRS.hair_short = {
+    back: HAIR_SHORT,
+    front: '<rect x="122" y="48" width="18" height="6" rx="3" fill="#FFD43B" transform="rotate(-28 131 51)"/>'
+  };
+  HAIRS.hair_braid = {
+    back: HAIR_SHORT + braid(50) + braid(150),
+    front: ''
+  };
+  HAIRS.hair_curl = {
+    back: '<path d="M50 84 C48 20 152 20 150 84 L150 140 Q100 156 50 140 Z" fill="' + HAIR + '"/>' +
+      [[46, 96], [42, 116], [46, 136], [58, 150], [154, 96], [158, 116], [154, 136], [142, 150]].map(function (c) {
+        return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="13" fill="' + HAIR + '"/>';
+      }).join(''),
+    front: flower(62, 56, 4.5, '#FF8FAB')
+  };
+
+  // ペット（こくご）
+  PETS.pet_hamster = function () {
+    return '<ellipse cx="34" cy="279" rx="18" ry="13" fill="#F4C27A"/>' +
+      '<ellipse cx="34" cy="284" rx="10" ry="7" fill="#FFF4E0"/>' +
+      '<circle cx="16" cy="244" r="5.5" fill="#F4C27A"/><circle cx="36" cy="244" r="5.5" fill="#F4C27A"/>' +
+      '<circle cx="16" cy="244" r="3" fill="#FFC9DE"/><circle cx="36" cy="244" r="3" fill="#FFC9DE"/>' +
+      '<circle cx="26" cy="256" r="13" fill="#F4C27A"/>' +
+      '<ellipse cx="26" cy="262" rx="8" ry="5.5" fill="#FFF4E0"/>' +
+      petFace('#3B2A20') +
+      '<ellipse cx="26" cy="259.5" rx="1.8" ry="1.3" fill="#E64980"/>' +
+      // ひまわりのたね
+      '<ellipse cx="26" cy="273" rx="3.2" ry="5" fill="#495057"/><path d="M26 269 L26 277" stroke="#E9ECEF" stroke-width="1"/>';
+  };
+  PETS.pet_penguin = function () {
+    return '<ellipse cx="28" cy="292" rx="5" ry="2.5" fill="#FF922B"/><ellipse cx="40" cy="292" rx="5" ry="2.5" fill="#FF922B"/>' +
+      '<ellipse cx="18" cy="278" rx="4" ry="9" fill="#3D4B63" transform="rotate(20 18 278)"/>' +
+      '<ellipse cx="50" cy="278" rx="4" ry="9" fill="#3D4B63" transform="rotate(-20 50 278)"/>' +
+      '<ellipse cx="34" cy="278" rx="16" ry="14" fill="#3D4B63"/>' +
+      '<ellipse cx="34" cy="281" rx="10" ry="10" fill="#fff"/>' +
+      '<circle cx="26" cy="255" r="13" fill="#3D4B63"/>' +
+      '<ellipse cx="26" cy="258" rx="9.5" ry="8" fill="#fff"/>' +
+      petFace('#3B2A20') +
+      '<path d="M23 259.5 L29 259.5 L26 263.5 Z" fill="#FF922B"/>';
+  };
+  PETS.pet_unicorn = function () {
+    return '<path d="M49 274 Q62 272 60 288" stroke="#FFA8D5" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M50 279 Q59 281 55 292" stroke="#B197FC" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="34" cy="279" rx="17" ry="12" fill="#fff" stroke="#EAD7E0" stroke-width="1.5"/>' +
+      // たてがみ
+      '<circle cx="36" cy="246" r="6" fill="#FFA8D5"/><circle cx="40" cy="256" r="6" fill="#B197FC"/><circle cx="38" cy="266" r="5.5" fill="#74C0FC"/>' +
+      '<path d="M15 250 L13 236 L23 245 Z" fill="#fff" stroke="#EAD7E0" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<circle cx="26" cy="256" r="13" fill="#fff" stroke="#EAD7E0" stroke-width="1.5"/>' +
+      // つの
+      '<path d="M22 245 L26 224 L30 245 Z" fill="#FFD43B" stroke="#F59F00" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M23.5 239 L28.5 237 M24.5 232.5 L27.5 231" stroke="#F59F00" stroke-width="1"/>' +
+      petFace('#7048E8') +
+      '<path d="M24 261 L28 261 L26 263 Z" fill="#FF8FAB"/>';
+  };
+
+  // はいけい（こくご）
+  BACKGROUNDS.bg_night = function () {
+    var id = uid();
+    var stars = '';
+    [[24, 30, 4], [64, 60, 3], [110, 24, 3.5], [36, 110, 3], [182, 104, 3.5], [140, 82, 2.5], [86, 96, 2.5], [176, 160, 3], [16, 176, 3]].forEach(function (s) {
+      stars += '<path d="' + starPath(s[0], s[1], s[2], s[2] * 0.45) + '" fill="#FFF3BF"/>';
+    });
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#22306A"/><stop offset="1" stop-color="#6A5BB0"/></linearGradient></defs>' +
+      '<rect width="200" height="300" rx="18" fill="url(#' + id + ')"/>' +
+      '<path d="M166 22 A24 24 0 1 0 182 64 A19 19 0 0 1 166 22 Z" fill="#FFE066"/>' +
+      stars +
+      '<path d="M0 226 Q60 204 120 222 Q170 236 200 220 L200 282 Q200 300 182 300 L18 300 Q0 300 0 282 Z" fill="#33407E"/>';
+  };
+  BACKGROUNDS.bg_snow = function () {
+    var flakes = '';
+    [[20, 40], [60, 24], [110, 50], [160, 30], [186, 70], [36, 90], [150, 110], [20, 150], [180, 150], [70, 140], [128, 160], [46, 196]].forEach(function (f, i) {
+      flakes += '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="' + (i % 3 === 0 ? 3.5 : 2.5) + '" fill="#fff"/>';
+    });
+    return '<rect width="200" height="300" rx="18" fill="#D6EBFF"/>' +
+      '<path d="M8 222 L24 180 L40 222 Z M28 222 L44 190 L60 222 Z" fill="#A5C9EA"/>' +
+      flakes +
+      '<path d="M0 220 Q100 202 200 220 L200 282 Q200 300 182 300 L18 300 Q0 300 0 282 Z" fill="#fff"/>' +
+      '<path d="M10 244 Q60 236 110 246" stroke="#D0E6F8" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      // ゆきだるま
+      '<circle cx="172" cy="232" r="14" fill="#fff" stroke="#C5DDF2" stroke-width="1.5"/>' +
+      '<circle cx="172" cy="210" r="10" fill="#fff" stroke="#C5DDF2" stroke-width="1.5"/>' +
+      '<circle cx="168.5" cy="208" r="1.4" fill="#343A40"/><circle cx="175.5" cy="208" r="1.4" fill="#343A40"/>' +
+      '<path d="M172 211 L180 213 L172 214 Z" fill="#FF922B"/>' +
+      '<path d="M163 217 Q172 222 181 217" stroke="#FF6B6B" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  };
+  BACKGROUNDS.bg_rainbow = function () {
+    var arcs = '';
+    ['#FF8787', '#FFC078', '#FFE066', '#8CE99A', '#74C0FC', '#B197FC'].forEach(function (c, i) {
+      var r = 92 - i * 9;
+      arcs += '<path d="M' + (100 - r) + ' 204 A' + r + ' ' + r + ' 0 0 1 ' + (100 + r) + ' 204" stroke="' + c + '" stroke-width="9" fill="none"/>';
+    });
+    var cloud = function (x) {
+      return '<ellipse cx="' + x + '" cy="206" rx="20" ry="11" fill="#fff"/><circle cx="' + (x - 7) + '" cy="198" r="9" fill="#fff"/><circle cx="' + (x + 7) + '" cy="196" r="10" fill="#fff"/>';
+    };
+    return '<rect width="200" height="300" rx="18" fill="#DDF3FF"/>' + arcs + cloud(14) + cloud(186) +
+      '<path d="M0 216 Q100 202 200 216 L200 282 Q200 300 182 300 L18 300 Q0 300 0 282 Z" fill="#B7E4A1"/>' +
+      flower(40, 252, 4, '#FF8FAB') + flower(160, 262, 4, '#FFD43B') + flower(176, 240, 3.5, '#B197FC');
+  };
+
+  // あたま（さんすう）
+  draw.head_flower = function () {
+    var s = '<path d="M56 62 Q100 22 144 62" stroke="#69DB7C" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    var colors = ['#FF8FAB', '#FFD43B', '#B197FC', '#FF8FAB', '#74C0FC', '#FFD43B', '#FF8FAB'];
+    for (var i = 0; i < 7; i++) {
+      if (i > 0) {
+        var leaf = onCurve([56, 62], [100, 22], [144, 62], (i - 0.5) / 6);
+        s += '<ellipse cx="' + leaf.x.toFixed(1) + '" cy="' + (leaf.y - 4).toFixed(1) + '" rx="3" ry="5" fill="#51CF66"/>';
+      }
+      var p = onCurve([56, 62], [100, 22], [144, 62], i / 6);
+      s += flower(p.x, p.y, 5.5, colors[i]);
+    }
+    return s;
+  };
+  draw.head_beret = function () {
+    return '<rect x="91" y="15" width="5" height="9" rx="2" fill="#C2255C"/>' +
+      '<ellipse cx="94" cy="36" rx="45" ry="15" transform="rotate(-8 94 36)" fill="#F06595"/>' +
+      '<path d="M58 48 Q100 36 136 42" stroke="#C2255C" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="80" cy="30" rx="10" ry="4" transform="rotate(-8 80 30)" fill="#fff" opacity="0.35"/>';
+  };
+  draw.head_bunny = function () {
+    var ear = function (x, angle) {
+      return '<ellipse cx="' + x + '" cy="24" rx="9" ry="22" transform="rotate(' + angle + ' ' + x + ' 24)" fill="#fff" stroke="#EAD7E0" stroke-width="1.5"/>' +
+        '<ellipse cx="' + x + '" cy="26" rx="4.5" ry="15" transform="rotate(' + angle + ' ' + x + ' 24)" fill="#FFC9DE"/>';
+    };
+    return ear(80, -10) + ear(120, 10) +
+      '<path d="M60 64 Q100 20 140 64" stroke="#FFA8C5" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  };
+
+  // ふく（さんすう）
+  draw.clothes_sailor = function () {
+    return dress('#FFFFFF',
+      '<path d="M82 190 L74 224 M100 192 L100 230 M118 190 L126 224" stroke="#D0EBFF" stroke-width="2"/>' +
+      '<path d="M56 214 Q100 226 144 214" stroke="#1C7ED6" stroke-width="5" fill="none"/>' +
+      '<path d="M80 140 Q70 150 74 160 L100 176 L126 160 Q130 150 120 140 L100 162 Z" fill="#1C7ED6"/>' +
+      '<path d="M77 153 L100 168 L123 153" stroke="#fff" stroke-width="2" fill="none"/>' +
+      '<path d="M100 170 L89 184 L100 179 L111 184 Z" fill="#FA5252"/>' +
+      '<circle cx="100" cy="171" r="4" fill="#FA5252"/>', '#A5D8FF');
+  };
+  draw.clothes_yukata = function () {
+    var id = uid();
+    var flowers = '';
+    [[64, 156, '#FF8FAB'], [120, 152, '#B197FC'], [92, 204, '#FF8FAB'], [134, 206, '#74C0FC'], [62, 214, '#B197FC'], [114, 226, '#FF8FAB'], [78, 230, '#74C0FC']].forEach(function (f) {
+      flowers += flower(f[0], f[1], 4.5, f[2]);
+    });
+    return '<defs><clipPath id="' + id + '"><path d="' + DRESS_PATH + '"/></clipPath></defs>' +
+      dress('#E7F5FF',
+        '<g clip-path="url(#' + id + ')">' + flowers + '</g>' +
+        '<path d="M88 138 L100 156" stroke="#E64980" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M112 138 L92 172" stroke="#E64980" stroke-width="4" stroke-linecap="round"/>' +
+        // おび
+        '<path d="M72 170 Q100 176 128 170 L130 186 Q100 192 70 186 Z" fill="#FCC419"/>' +
+        '<path d="M73 178 Q100 184 127 178" stroke="#F59F00" stroke-width="1.5" fill="none"/>' +
+        '<path d="M126 176 L144 166 L142 192 Z" fill="#FCC419" stroke="#F59F00" stroke-width="1.5" stroke-linejoin="round"/>',
+        '#A5D8FF');
+  };
+  draw.clothes_princess = function () {
+    var id = uid();
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#FFDEEB"/><stop offset="1" stop-color="#F783AC"/></linearGradient></defs>' +
+      dress('url(#' + id + ')',
+        '<path d="M62 198 Q70 206 78 200 Q86 208 94 202 Q100 208 106 202 Q114 208 122 200 Q130 206 138 198" fill="none" stroke="#FFF0F6" stroke-width="2.5"/>' +
+        '<path d="M52 222 Q58 232 66 224 Q74 234 82 226 Q90 236 100 228 Q110 236 118 226 Q126 234 134 224 Q142 232 148 222" fill="none" stroke="#fff" stroke-width="3"/>' +
+        '<path d="M72 178 Q100 186 128 178" stroke="#FFD43B" stroke-width="4" fill="none"/>' +
+        '<path d="M100 182 L90 176 L90 190 Z M100 182 L110 176 L110 190 Z" fill="#FFD43B"/><circle cx="100" cy="182" r="3" fill="#F59F00"/>' +
+        '<path d="' + heartPath(100, 157, 5) + '" fill="#FF4D8D" stroke="#fff" stroke-width="1.2"/>' +
+        '<path d="' + starPath(72, 212, 4, 1.8) + '" fill="#fff"/><path d="' + starPath(128, 210, 4, 1.8) + '" fill="#fff"/>',
+        '#fff');
+  };
+
+  // くつ（さんすう）
+  draw.shoes_rain = function () {
+    return [88, 112].map(function (x) {
+      return '<rect x="' + (x - 9) + '" y="236" width="18" height="31" rx="4" fill="#FCC419" stroke="#F59F00" stroke-width="1.5"/>' +
+        '<ellipse cx="' + x + '" cy="266" rx="13" ry="6.5" fill="#FCC419"/>' +
+        '<path d="M' + (x - 13) + ' 267 Q' + x + ' 275 ' + (x + 13) + ' 267" stroke="#F59F00" stroke-width="2" fill="none"/>' +
+        '<rect x="' + (x - 10) + '" y="233" width="20" height="6" rx="3" fill="#F59F00"/>' +
+        '<ellipse cx="' + (x - 4) + '" cy="250" rx="2" ry="5" fill="#fff" opacity="0.6"/>';
+    }).join('');
+  };
+  draw.shoes_sandal = function () {
+    return [88, 112].map(function (x) {
+      return '<ellipse cx="' + x + '" cy="268" rx="13" ry="4.5" fill="#E8B07A" stroke="#C2884D" stroke-width="1"/>' +
+        '<path d="M' + (x - 9) + ' 265 Q' + x + ' 256 ' + (x + 9) + ' 265" stroke="#FF8FAB" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+        '<path d="M' + x + ' 259 l-5 -3 l0 6 z M' + x + ' 259 l5 -3 l0 6 z" fill="#FF6B9A"/>' +
+        '<circle cx="' + x + '" cy="259" r="1.8" fill="#E64980"/>';
+    }).join('');
+  };
+  draw.shoes_ballet = function () {
+    return [88, 112].map(function (x) {
+      return '<path d="M' + (x - 6) + ' 262 L' + (x + 5) + ' 244 M' + (x + 6) + ' 262 L' + (x - 5) + ' 244" stroke="#FFA8C5" stroke-width="2"/>' +
+        '<ellipse cx="' + x + '" cy="265" rx="12" ry="6.5" fill="#FFD6E7" stroke="#F783AC" stroke-width="1.5"/>' +
+        '<path d="M' + (x - 4) + ' 261 Q' + x + ' 263.5 ' + (x + 4) + ' 261" stroke="#F783AC" stroke-width="1.5" fill="none"/>';
+    }).join('');
+  };
+
+  // アクセサリー（さんすう）
+  draw.acc_pearl = function () {
+    var s = '';
+    for (var i = 0; i <= 8; i++) {
+      var p = onCurve([86, 136], [100, 158], [114, 136], i / 8);
+      s += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="2.8" fill="#FFFDF5" stroke="#CED4DA" stroke-width="0.8"/>';
+    }
+    return s + '<circle cx="100" cy="151" r="4" fill="#FFFDF5" stroke="#CED4DA" stroke-width="0.8"/><circle cx="99" cy="150" r="1.2" fill="#fff"/>';
+  };
+  draw.acc_pochette = function () {
+    return '<path d="M84 140 L56 192" stroke="#F59F00" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect x="38" y="188" width="30" height="24" rx="8" fill="#FFE066" stroke="#F59F00" stroke-width="2"/>' +
+      '<path d="M38 197 Q53 207 68 197" fill="#FFD43B" stroke="#F59F00" stroke-width="2"/>' +
+      '<path d="' + starPath(53, 204, 5, 2.2) + '" fill="#FF8FAB"/>';
+  };
+  draw.acc_scarf = function () {
+    return '<path d="M106 146 L114 184 Q109 188 102 186 L98 150 Z" fill="#FF8787"/>' +
+      '<path d="M101 162 L110 160 M102 172 L112 170" stroke="#fff" stroke-width="3"/>' +
+      '<path d="M103 186 L102 192 M107 187 L107 193 M111 186 L112 192" stroke="#FF8787" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M76 132 Q100 148 124 132 Q129 140 124 148 Q100 162 76 148 Q71 140 76 132 Z" fill="#FF8787"/>' +
+      '<path d="M78 140 Q100 154 122 140" stroke="#fff" stroke-width="3" fill="none"/>';
+  };
+
+  // もちもの（えいご）
+  EIGO_ITEMS.hand_icecream = function () {
+    return '<path d="M131 192 L149 192 L140 220 Z" fill="#E8B07A" stroke="#C2884D" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<path d="M134 199 L146 199 M137 207 L143 207" stroke="#C2884D" stroke-width="1"/>' +
+      '<circle cx="140" cy="184" r="11" fill="#FFC9DE"/>' +
+      '<circle cx="140" cy="167" r="10" fill="#B2F2BB"/>' +
+      '<g fill="#fff"><circle cx="136" cy="182" r="1.2"/><circle cx="144" cy="186" r="1.2"/><circle cx="137" cy="165" r="1.2"/><circle cx="144" cy="170" r="1.2"/></g>' +
+      '<circle cx="140" cy="154" r="4" fill="#FA5252"/>' +
+      '<path d="M140 150 Q142 144 147 143" stroke="#2F9E44" stroke-width="1.5" fill="none"/>';
+  };
+  EIGO_ITEMS.hand_bear = function () {
+    return '<ellipse cx="152" cy="216" rx="13" ry="14" fill="#C08552"/>' +
+      '<ellipse cx="152" cy="219" rx="7" ry="8" fill="#E6BE8A"/>' +
+      '<circle cx="141" cy="182" r="5" fill="#C08552"/><circle cx="163" cy="182" r="5" fill="#C08552"/>' +
+      '<circle cx="141" cy="182" r="2.5" fill="#E6BE8A"/><circle cx="163" cy="182" r="2.5" fill="#E6BE8A"/>' +
+      '<circle cx="152" cy="193" r="12" fill="#C08552"/>' +
+      '<ellipse cx="152" cy="197" rx="5.5" ry="4" fill="#E6BE8A"/>' +
+      '<circle cx="147.5" cy="190" r="1.6" fill="#3B2A20"/><circle cx="156.5" cy="190" r="1.6" fill="#3B2A20"/>' +
+      '<ellipse cx="152" cy="195.5" rx="1.8" ry="1.3" fill="#3B2A20"/>' +
+      '<path d="M146 205 L152 208 L158 205 L158 211 L152 208 L146 211 Z" fill="#FF6B8A"/>' +
+      '<ellipse cx="141" cy="210" rx="5" ry="7" fill="#C08552"/>';
+  };
+  EIGO_ITEMS.hand_bouquet = function () {
+    return '<path d="M140 206 L128 174 M140 206 L140 166 M140 206 L153 175" stroke="#40C057" stroke-width="2"/>' +
+      flower(128, 172, 5.5, '#FF8FAB') + flower(153, 173, 5.5, '#B197FC') + flower(140, 162, 6, '#FFD43B', '#FF922B') +
+      '<path d="M125 182 L155 182 L142 214 L138 214 Z" fill="#FFF3BF" stroke="#FCC419" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<path d="M140 198 L132 193 L132 203 Z M140 198 L148 193 L148 203 Z" fill="#FF6B9A"/><circle cx="140" cy="198" r="2.2" fill="#E64980"/>';
+  };
+
+  // めがね・おめん（えいご）
+  EIGO_ITEMS.eye_round = function () {
+    return '<path d="M71 86 L58 81 M129 86 L142 81" stroke="#8B5A3C" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path d="M95 87 Q100 83 105 87" stroke="#8B5A3C" stroke-width="2.5" fill="none"/>' +
+      '<circle cx="83" cy="88" r="12" fill="#D0EBFF" fill-opacity="0.3" stroke="#8B5A3C" stroke-width="3"/>' +
+      '<circle cx="117" cy="88" r="12" fill="#D0EBFF" fill-opacity="0.3" stroke="#8B5A3C" stroke-width="3"/>' +
+      '<path d="M76 82 Q79 79 83 79 M110 82 Q113 79 117 79" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+  };
+  EIGO_ITEMS.eye_party = function () {
+    var id = uid();
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#FF6B6B"/><stop offset="0.25" stop-color="#FFD43B"/><stop offset="0.5" stop-color="#69DB7C"/>' +
+      '<stop offset="0.75" stop-color="#4DABF7"/><stop offset="1" stop-color="#B197FC"/></linearGradient></defs>' +
+      '<path d="M67 84 L56 79 M133 84 L144 79" stroke="#FF6B9A" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<rect x="67" y="77" width="31" height="22" rx="9" fill="#FFF3BF" fill-opacity="0.3" stroke="url(#' + id + ')" stroke-width="4"/>' +
+      '<rect x="102" y="77" width="31" height="22" rx="9" fill="#FFF3BF" fill-opacity="0.3" stroke="url(#' + id + ')" stroke-width="4"/>' +
+      '<path d="M98 86 L102 86" stroke="#69DB7C" stroke-width="3"/>' +
+      '<path d="' + starPath(65, 74, 6, 2.6) + '" fill="#FFD43B" stroke="#F59F00" stroke-width="1"/>' +
+      '<path d="' + starPath(135, 74, 6, 2.6) + '" fill="#FF8FAB" stroke="#E64980" stroke-width="1"/>';
+  };
+  EIGO_ITEMS.eye_fox = function () {
+    return '<path d="M64 70 L60 44 L84 62 Z M136 70 L140 44 L116 62 Z" fill="#fff" stroke="#DEE2E6" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<path d="M66 64 L63.5 50 L77 60 Z M134 64 L136.5 50 L123 60 Z" fill="#FF8787"/>' +
+      '<path d="M58 84 Q58 62 82 62 Q100 58 118 62 Q142 62 142 84 Q140 104 118 104 Q106 104 100 98 Q94 104 82 104 Q60 104 58 84 Z" fill="#fff" stroke="#DEE2E6" stroke-width="1.5"/>' +
+      '<ellipse cx="83" cy="89" rx="8" ry="6" fill="' + SKIN + '"/><ellipse cx="117" cy="89" rx="8" ry="6" fill="' + SKIN + '"/>' +
+      '<ellipse cx="83" cy="89" rx="4" ry="5" fill="#3B2A20"/><ellipse cx="117" cy="89" rx="4" ry="5" fill="#3B2A20"/>' +
+      '<path d="M70 80 Q83 72 96 80 M104 80 Q117 72 130 80" stroke="#E03131" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M100 66 L96 73 L100 77 L104 73 Z" fill="#E03131"/>' +
+      '<path d="M66 96 L74 94 M134 96 L126 94" stroke="#E03131" stroke-width="2" stroke-linecap="round"/>';
+  };
+
+  // のりもの（えいご）
+  EIGO_ITEMS.ride_kickboard = function () {
+    return '<path d="M140 276 L152 186" stroke="#868E96" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M142 186 L162 186" stroke="#343A40" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M142 186 L146 186 M158 186 L162 186" stroke="#FF6B9A" stroke-width="6" stroke-linecap="round"/>' +
+      '<rect x="58" y="272" width="88" height="7" rx="3.5" fill="#4DABF7" stroke="#1C7ED6" stroke-width="1.5"/>' +
+      '<circle cx="68" cy="285" r="5.5" fill="#343A40"/><circle cx="140" cy="285" r="5.5" fill="#343A40"/>' +
+      '<circle cx="68" cy="285" r="2" fill="#ADB5BD"/><circle cx="140" cy="285" r="2" fill="#ADB5BD"/>';
+  };
+  EIGO_ITEMS.ride_cloud = function () {
+    var puffs = [[70, 278, 14], [91, 270, 16], [113, 270, 15], [133, 278, 13]];
+    var outline = '<ellipse cx="100" cy="283" rx="48" ry="12" fill="#fff" stroke="#BDE0FE" stroke-width="2.5"/>';
+    var fill = '<ellipse cx="100" cy="283" rx="47" ry="11" fill="#fff"/>';
+    puffs.forEach(function (p) {
+      outline += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="#fff" stroke="#BDE0FE" stroke-width="2.5"/>';
+      fill += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (p[2] - 1.2) + '" fill="#fff"/>';
+    });
+    return outline + fill +
+      '<path d="M90 284 Q93 281 96 284 M104 284 Q107 281 110 284" stroke="#5A3E4D" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+      '<path d="M96 289 Q100 292 104 289" stroke="#E64980" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="85" cy="288" rx="3.5" ry="2" fill="#FFB3C1"/><ellipse cx="115" cy="288" rx="3.5" ry="2" fill="#FFB3C1"/>';
+  };
+  EIGO_ITEMS.ride_carpet = function () {
+    return '<path d="M42 276 L33 271 M41 282 L32 280 M40 288 L31 289 M158 276 L167 271 M159 282 L168 280 M160 288 L169 289" stroke="#FFD43B" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M44 274 Q72 268 100 274 Q128 280 156 274 L160 288 Q132 294 100 288 Q68 282 40 288 Z" fill="#9775FA" stroke="#7048E8" stroke-width="1.5"/>' +
+      '<path d="M49 279 Q74 274 100 279 Q126 284 152 279" stroke="#FFD43B" stroke-width="2" fill="none" stroke-dasharray="4 3"/>' +
+      '<path d="M100 279 L104 283 L100 287 L96 283 Z M72 277 L75 280 L72 283 L69 280 Z M128 281 L131 284 L128 287 L125 284 Z" fill="#FFD43B"/>' +
+      '<path d="' + starPath(30, 262, 4, 1.8) + '" fill="#FFD43B"/><path d="' + starPath(172, 260, 3.5, 1.5) + '" fill="#FFD43B"/>';
+  };
+
+  THUMB_BOX.head_flower = '44 28 112 44';
+  THUMB_BOX.head_beret = '46 10 104 48';
+  THUMB_BOX.head_bunny = '52 0 96 70';
+  THUMB_BOX.clothes_sailor = '44 128 112 112';
+  THUMB_BOX.clothes_yukata = '44 128 112 112';
+  THUMB_BOX.clothes_princess = '44 128 112 112';
+  THUMB_BOX.shoes_rain = '66 228 68 52';
+  THUMB_BOX.shoes_sandal = '66 236 68 52';
+  THUMB_BOX.shoes_ballet = '66 236 68 52';
+  THUMB_BOX.acc_pearl = '80 128 40 34';
+  THUMB_BOX.acc_pochette = '32 134 58 84';
+  THUMB_BOX.acc_scarf = '66 124 66 72';
+  THUMB_BOX.pet_hamster = '4 232 62 66';
+  THUMB_BOX.pet_penguin = '4 226 62 72';
+  THUMB_BOX.pet_unicorn = '4 218 62 80';
+  THUMB_BOX.hair_short = '28 6 144 168';
+  THUMB_BOX.hair_braid = '28 6 144 184';
+  THUMB_BOX.hair_curl = '26 6 148 168';
+  THUMB_BOX.hand_icecream = '120 140 40 84';
+  THUMB_BOX.hand_bear = '130 172 38 60';
+  THUMB_BOX.hand_bouquet = '114 148 52 70';
+  THUMB_BOX.eye_round = '52 70 96 34';
+  THUMB_BOX.eye_party = '52 62 96 42';
+  THUMB_BOX.eye_fox = '54 40 92 68';
+  THUMB_BOX.ride_kickboard = '52 178 116 116';
+  THUMB_BOX.ride_cloud = '48 250 104 48';
+  THUMB_BOX.ride_carpet = '26 254 148 42';
+
   function drawItem(id) {
     if (draw[id]) return draw[id]();
     if (PETS[id]) return PETS[id]();

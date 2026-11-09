@@ -4,7 +4,7 @@
 
   var Kanji = root.Kanji || require('./kanji.js');
 
-  var MAX_LEVEL = 10;
+  var MAX_LEVEL = 20;          // 11〜20 は 80字すべてのおさらい（SPEC.md 17-2）
   var CORRECT_PER_LEVEL = 8;
   var QUESTIONS_PER_SET = 3;
   var MAX_MISTAKES = 20;
@@ -51,7 +51,8 @@
 
     var set = [];
     if (review) set.push({ kanji: review.kanji, review: true });
-    shuffle(Kanji.LEVELS[level - 1]).forEach(function (k) {
+    var pool = Kanji.LEVELS[level - 1] || Kanji.ALL;
+    shuffle(pool).forEach(function (k) {
       if (set.length < QUESTIONS_PER_SET && (!review || k.kanji !== review.kanji)) {
         set.push({ kanji: k.kanji, review: false });
       }
