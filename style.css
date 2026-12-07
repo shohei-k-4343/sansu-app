@@ -508,6 +508,128 @@ input {
   color: var(--pink);
 }
 
+/* くりあがり・くりさがりのヒント（SPEC.md 18章） */
+.hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(440px, 88vw);
+  padding: 10px 12px;
+  background: #FFFBF0;
+  border: 3px solid #FFE3A3;
+  border-radius: 20px;
+}
+
+.hint[hidden] { display: none; }
+
+.hint-pic { width: 100%; }
+
+.hint-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.hint-pack {
+  fill: #FFE8CC;
+  stroke: #E8A55A;
+  stroke-width: 2.5;
+  transition: stroke 0.3s, fill 0.3s;
+}
+
+.hint-pack.full {
+  fill: #FFF3BF;
+  stroke: #F59F00;
+  stroke-width: 4;
+}
+
+.hint-cell {
+  fill: #FFF;
+  stroke: #F2C48D;
+  stroke-width: 1.5;
+}
+
+.hint-cell.want {
+  stroke: var(--pink);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 3;
+  animation: hint-blink 0.8s ease-in-out infinite alternate;
+}
+
+.hint-divider {
+  stroke: #F2C48D;
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.hint-egg {
+  transition: transform 0.4s ease-in-out, opacity 0.4s;
+}
+
+.hint-egg.gone {
+  opacity: 0;
+  transform-origin: center;
+}
+
+.hint-egg.shake ellipse:first-child {
+  animation: hint-shake 0.25s ease-in-out 3;
+}
+
+.hint-badge {
+  animation: hint-pop 0.4s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hint-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.hint-text {
+  flex: 1;
+  margin: 0;
+  font-size: clamp(16px, 2.4vmin, 20px);
+  font-weight: bold;
+  line-height: 1.4;
+  min-height: 2.8em;
+  display: flex;
+  align-items: center;
+}
+
+.hint-replay {
+  flex-shrink: 0;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: bold;
+  color: #fff;
+  background: var(--sky);
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+@keyframes hint-blink {
+  from { fill: #FFF; }
+  to { fill: #FFE3EE; }
+}
+
+@keyframes hint-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+@keyframes hint-pop {
+  from { transform: scale(0.3); }
+  to { transform: scale(1); }
+}
+
 .answer-box {
   min-width: 160px;
   height: clamp(80px, 12vmin, 110px);

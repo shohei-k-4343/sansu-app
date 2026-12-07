@@ -2,7 +2,7 @@
 // ・インターネットにつながっているときは、いつも最新のファイルを取りに行く（古い画面と新しいプログラムが混ざらないように）
 // ・つながっていないときだけ、保存しておいたファイルを使う
 // アプリのファイルを変更したら、CACHE_NAME の数字を1つ上げると保存も新しい版に入れ替わる
-var CACHE_NAME = 'sansu-app-v6';
+var CACHE_NAME = 'sansu-app-v7';
 var FILES = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ var FILES = [
   './js/storage.js',
   './js/avatar.js',
   './js/trace.js',
+  './js/hint.js',
   './js/sound.js',
   './js/speech.js',
   './js/app.js',

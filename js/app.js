@@ -7,6 +7,7 @@
   var CORRECT_DELAY_MS = 1100;
   var RETRY_DELAY_MS = 1500;
   var DEV_MODE = /[?&]dev=1\b/.test(location.search);
+  var quizHint = Hint.create(document.getElementById('quiz-hint-pic'), document.getElementById('quiz-hint-text'));
 
   var state = {
     data: null,
@@ -171,7 +172,12 @@
     var p = currentProblem();
     $('quiz-progress').textContent = (q.index + 1) + ' / ' + q.set.length;
     $('quiz-question').innerHTML = p.a + ' <span class="op">' + (p.op === '+' ? '＋' : '−') + '</span> ' + p.b + ' ＝';
-    $('quiz-dots').innerHTML = renderDots(p);
+    // くりあがり・くりさがりは ●の代わりに うごくヒント（SPEC.md 18章）
+    var hintKind = Problems.hintKind(p);
+    $('quiz-dots').innerHTML = hintKind ? '' : renderDots(p);
+    $('quiz-hint').hidden = !hintKind;
+    if (hintKind) quizHint.show(p, hintKind);
+    else quizHint.stop();
     $('quiz-feedback').hidden = true;
     renderInput();
     startTimer(Problems.timerSeconds(state.data.level));
@@ -311,6 +317,7 @@
     q.locked = false;
     if (q.index >= q.set.length) {
       stopTimer();
+      quizHint.stop();
       showScreen('result');
       return;
     }
@@ -321,6 +328,7 @@
     if (state.quiz) {
       clearTimeout(state.quiz.feedbackTimeout);
       stopTimer();
+      quizHint.stop();
       if (state.quiz.trace) state.quiz.trace.destroy();
       state.quiz = null;
     }
@@ -868,6 +876,7 @@
       if (btn) pressKey(btn.getAttribute('data-key'));
     });
     bind('feedback-next', onFeedbackNext);
+    bind('quiz-hint-replay', function () { quizHint.replay(); });
     bind('quiz-quit', quitQuiz);
     bind('kokugo-quit', quitQuiz);
     bind('eigo-quit', function () {

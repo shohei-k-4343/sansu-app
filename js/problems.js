@@ -166,6 +166,13 @@
     return (mistakes || []).filter(function (m) { return !sameProblem(m, p); });
   }
 
+  // ヒント（SPEC.md 18-1）を出す問題か。'carry'＝くりあがり / 'borrow'＝くりさがり / null＝出さない
+  function hintKind(p) {
+    if (p.op === '+' && p.a >= 1 && p.a <= 9 && p.b >= 1 && p.b <= 9 && p.a + p.b > 10) return 'carry';
+    if (p.op === '-' && p.a >= 11 && p.a <= 19 && p.b >= 1 && p.b <= 9 && p.a % 10 < p.b) return 'borrow';
+    return null;
+  }
+
   function timerSeconds(level) {
     return TIMER_SECONDS[clampLevel(level)] || 0;
   }
@@ -195,6 +202,7 @@
     recordMistake: recordMistake,
     removeMistake: removeMistake,
     timerSeconds: timerSeconds,
+    hintKind: hintKind,
     adultQuestion: adultQuestion
   };
 

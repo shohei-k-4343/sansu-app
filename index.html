@@ -83,6 +83,14 @@
         <div class="quiz-problem">
           <p class="question" id="quiz-question"></p>
           <div class="dots" id="quiz-dots"></div>
+          <!-- くりあがり・くりさがりのヒント（SPEC.md 18章） -->
+          <div class="hint" id="quiz-hint" hidden>
+            <div class="hint-pic" id="quiz-hint-pic"></div>
+            <div class="hint-row">
+              <p class="hint-text" id="quiz-hint-text"></p>
+              <button class="hint-replay" id="quiz-hint-replay" type="button">もういちど</button>
+            </div>
+          </div>
           <div class="answer-box" id="quiz-answer"></div>
         </div>
         <div class="keypad" id="keypad">
@@ -271,6 +279,7 @@
   <script src="js/storage.js"></script>
   <script src="js/avatar.js"></script>
   <script src="js/trace.js"></script>
+  <script src="js/hint.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/speech.js"></script>
   <script src="js/app.js"></script>

@@ -62,6 +62,23 @@ test('正解10問ごとにレベルが上がり、最高はレベル20', () => {
   assert.strictEqual(Problems.correctToNextLevel(195), 0);
 });
 
+test('ヒント：くりあがり・くりさがりの問題だけに出る', () => {
+  assert.strictEqual(Problems.hintKind({ a: 8, b: 5, op: '+' }), 'carry');
+  assert.strictEqual(Problems.hintKind({ a: 9, b: 9, op: '+' }), 'carry');
+  assert.strictEqual(Problems.hintKind({ a: 5, b: 5, op: '+' }), null);   // ちょうど10
+  assert.strictEqual(Problems.hintKind({ a: 10, b: 3, op: '+' }), null);  // 10＋いくつ
+  assert.strictEqual(Problems.hintKind({ a: 13, b: 8, op: '-' }), 'borrow');
+  assert.strictEqual(Problems.hintKind({ a: 11, b: 9, op: '-' }), 'borrow');
+  assert.strictEqual(Problems.hintKind({ a: 15, b: 3, op: '-' }), null);  // くりさがりなし
+  assert.strictEqual(Problems.hintKind({ a: 7, b: 3, op: '-' }), null);
+  // レベル6（くりあがり）とレベル8（くりさがり）の問題は、いつもヒントが出る
+  for (let i = 0; i < 200; i++) {
+    assert.strictEqual(Problems.hintKind(Problems.generators.addCarry()), 'carry');
+    assert.strictEqual(Problems.hintKind(Problems.generators.subBorrow()), 'borrow');
+    assert.strictEqual(Problems.hintKind(Problems.generators.addTo10()), null);
+  }
+});
+
 test('レベル11〜20は、レベル1〜10の問題のおさらい', () => {
   for (let lv = 11; lv <= 20; lv++) {
     for (let i = 0; i < 200; i++) {
